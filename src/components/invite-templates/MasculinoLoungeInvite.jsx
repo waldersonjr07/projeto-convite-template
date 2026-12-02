@@ -253,10 +253,14 @@ export default function MasculinoLoungeInvite({ evento }) {
 
   // Trava rolagem do fundo enquanto as portas iniciais estão fechadas
   useEffect(() => {
-    if (doorStage !== 'opened') {
+    if (doorStage === 'closed') {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      });
     }
     return () => {
       document.body.style.overflow = '';
@@ -265,6 +269,12 @@ export default function MasculinoLoungeInvite({ evento }) {
 
   const handleOpenDoors = () => {
     if (doorStage !== 'closed') return;
+
+    document.body.style.overflow = '';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
 
     if (prefersReducedMotion()) {
       setDoorStage('opened');

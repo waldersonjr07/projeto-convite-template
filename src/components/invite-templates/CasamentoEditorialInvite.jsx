@@ -347,6 +347,10 @@ export default function CasamentoEditorialInvite({ evento }) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      });
     }
     return () => {
       document.body.style.overflow = '';
@@ -355,6 +359,12 @@ export default function CasamentoEditorialInvite({ evento }) {
 
   const handleOpenVeil = () => {
     if (veilStage !== 'closed') return;
+
+    document.body.style.overflow = '';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
 
     if (prefersReducedMotion()) {
       setVeilStage('opened');

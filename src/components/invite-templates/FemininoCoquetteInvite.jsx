@@ -181,10 +181,14 @@ export default function FemininoCoquetteInvite({ evento }) {
 
   // Trava rolagem do fundo enquanto o envelope inicial está fechado
   useEffect(() => {
-    if (envelopeStage !== 'opened') {
+    if (envelopeStage === 'closed') {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      });
     }
     return () => {
       document.body.style.overflow = '';
@@ -193,6 +197,12 @@ export default function FemininoCoquetteInvite({ evento }) {
 
   const handleOpenEnvelope = () => {
     if (envelopeStage !== 'closed') return;
+
+    document.body.style.overflow = '';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
 
     if (prefersReducedMotion()) {
       setEnvelopeStage('opened');
