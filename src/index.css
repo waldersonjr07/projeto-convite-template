@@ -158,6 +158,93 @@ body {
   animation-fill-mode: forwards;
 }
 
+@keyframes rsvpCardEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.rsvp-card-enter {
+  animation: rsvpCardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rsvpDrawCircle {
+  from {
+    stroke-dashoffset: 166;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rsvpDrawCheck {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rsvp-check-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: rsvpDrawCircle 0.65s cubic-bezier(0.65, 0, 0.45, 1) 0.1s forwards;
+}
+
+.rsvp-check-path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: rsvpDrawCheck 0.42s cubic-bezier(0.65, 0, 0.45, 1) 0.55s forwards;
+}
+
+@keyframes rsvpParticleRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 14px), -140px, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes rsvpParticleFall {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 18px), 170px, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.rsvp-particle-rise {
+  animation: rsvpParticleRise var(--dur, 2.4s) ease-out var(--delay, 0s) forwards;
+}
+
+.rsvp-particle-fall {
+  animation: rsvpParticleFall var(--dur, 2.5s) ease-in-out var(--delay, 0s) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -167,8 +254,14 @@ body {
   .coquette-bow-float,
   .coquette-reveal,
   .wedding-rings-pulse,
-  .wedding-particle {
+  .wedding-particle,
+  .rsvp-card-enter,
+  .rsvp-check-circle,
+  .rsvp-check-path,
+  .rsvp-particle-rise,
+  .rsvp-particle-fall {
     animation: none !important;
+    stroke-dashoffset: 0 !important;
     transform: none !important;
     opacity: 1 !important;
   }

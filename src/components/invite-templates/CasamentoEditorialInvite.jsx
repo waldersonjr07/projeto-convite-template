@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { confirmarPresencaRsvp } from '../../lib/storage';
-import { validateGuestName } from '../../utils/validators';
+import { validateGuestName, extractFirstName } from '../../utils/validators';
 import { prefersReducedMotion } from '../../utils/confetti';
+import {
+  AnimatedCheckmark,
+  RsvpCelebrationParticles,
+} from './RsvpConfirmationFx';
 
 const MAX_ACOMPANHANTES = 5;
 
@@ -316,7 +320,7 @@ export default function CasamentoEditorialInvite({ evento }) {
   const [acompanhantes, setAcompanhantes] = useState([]);
   const [errors, setErrors] = useState({});
   const [confirmacao, setConfirmacao] = useState(null);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [showRsvpFx, setShowRsvpFx] = useState(false);
 
   const couple = useMemo(() => parseCoupleNames(evento), [evento]);
   const dateParts = useMemo(
@@ -468,21 +472,12 @@ export default function CasamentoEditorialInvite({ evento }) {
 
       setErrors({});
       setConfirmacao(resultado);
-      setCopiedCode(false);
+      setShowRsvpFx(true);
+      window.setTimeout(() => setShowRsvpFx(false), 2800);
     } catch (err) {
       setErrors({
         form: err?.message || 'Não foi possível registrar sua confirmação.',
       });
-    }
-  };
-
-  const handleCopyCode = async (code) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(true);
-      window.setTimeout(() => setCopiedCode(false), 2400);
-    } catch {
-      // Ignorar se clipboard não estiver disponível
     }
   };
 
@@ -494,7 +489,7 @@ export default function CasamentoEditorialInvite({ evento }) {
     setAcompanhantes([]);
     setErrors({});
     setConfirmacao(null);
-    setCopiedCode(false);
+    setShowRsvpFx(false);
   };
 
   const scrollToRsvp = () => {
@@ -791,77 +786,67 @@ export default function CasamentoEditorialInvite({ evento }) {
           </div>
 
           {confirmacao ? (
-            /* Cartão de Acesso Digital Marfim & Champagne com aquarela de lírio */
+            /* Cartão elegante de Presença Confirmada (Marfim & Champagne) */
             <div
               role="status"
               aria-live="polite"
-              className="bg-[#FAF8F5] border border-[#B89F7D]/60 p-2.5"
+              className="rsvp-card-enter relative bg-[#FAF8F5] border border-[#B89F7D]/60 p-2.5 overflow-hidden"
             >
-              <div className="border border-[#B89F7D]/35 px-5 py-8 sm:px-8 text-center space-y-6">
-                <div className="flex flex-col items-center">
-                  <img
-                    src="/lirio.jpg"
-                    alt="Lírios em aquarela"
-                    className="w-32 mx-auto mix-blend-multiply opacity-85 select-none pointer-events-none mb-2"
+              <RsvpCelebrationParticles
+                active={showRsvpFx}
+                variant="casamento"
+              />
+
+              <div className="relative z-10 border border-[#B89F7D]/35 px-5 py-8 sm:px-8 text-center space-y-6">
+                <div className="flex flex-col items-center space-y-3">
+                  <AnimatedCheckmark
+                    className="w-14 h-14"
+                    colorClass="text-[#B89F7D]"
                   />
-                  <span className="font-cormorant text-[12.5px] tracking-[0.26em] uppercase text-[#B89F7D]">
-                    Cartão de Acesso Digital · {couple.monogram}
-                  </span>
-                  <p className="mt-1.5 text-[20px] text-[#2C2926]">
-                    {confirmacao.titular.nome_completo}
+                  <p className="text-[21px] sm:text-[23px] text-[#2C2926] leading-snug">
+                    Presença confirmada,{' '}
+                    {extractFirstName(confirmacao.titular.nome_completo)}!
+                  </p>
+                  <p className="text-[16px] italic text-[#756E66]">
+                    Esperamos você lá para celebrar o nosso grande dia.
                   </p>
                 </div>
 
-                <div className="bg-[#EFECE6]/55 border border-[#B89F7D]/50 py-5 px-4 space-y-2">
-                  <p className="text-[13.5px] italic text-[#756E66]">
-                    Código individual de entrada
+                {/* Resumo do convidado e acompanhantes */}
+                <div className="bg-[#EFECE6]/55 border border-[#B89F7D]/45 px-5 py-4 text-left space-y-2.5">
+                  <p className="font-cormorant text-[12.5px] tracking-[0.24em] uppercase text-[#B89F7D] text-center">
+                    Resumo da Confirmação
                   </p>
-                  <p className="font-cormorant text-[38px] sm:text-[42px] font-semibold tracking-[0.26em] text-[#2C2926] tabular-nums pl-[0.26em] leading-none">
-                    {confirmacao.codigo_acesso}
-                  </p>
-                  <p className="pt-1 text-[15px] text-[#756E66]">
-                    Apresente este código na recepção do evento
-                  </p>
+                  <ul className="divide-y divide-[#B89F7D]/25">
+                    {confirmacao.registros.map((reg, idx) => (
+                      <li
+                        key={reg.id}
+                        className="py-2 flex items-baseline justify-between gap-3 text-[16px]"
+                      >
+                        <span className="text-[#2C2926] truncate">
+                          {reg.nome_completo}
+                          {idx === 0 && confirmacao.registros.length > 1
+                            ? ' (Titular)'
+                            : ''}
+                        </span>
+                        <span className="text-[13.5px] italic text-[#756E66] shrink-0">
+                          {reg.faixa_etaria === 'crianca'
+                            ? 'Criança até 10 anos'
+                            : 'Adulto'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleCopyCode(confirmacao.codigo_acesso)}
-                  className="inline-flex items-center justify-center px-7 py-2.5 bg-[#FAF8F5] hover:bg-[#EFECE6]/80 border border-[#B89F7D] text-[#2C2926] text-[14px] tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#B89F7D]"
-                >
-                  {copiedCode ? 'Código Copiado' : 'Copiar Código'}
-                </button>
-
-                {confirmacao.registros.length > 1 && (
-                  <div className="pt-4 border-t border-[#B89F7D]/35 text-left space-y-2.5">
-                    <p className="text-[14px] italic text-[#756E66] text-center">
-                      Convidados confirmados neste convite (
-                      {confirmacao.registros.length})
-                    </p>
-                    <ul className="divide-y divide-[#B89F7D]/25">
-                      {confirmacao.registros.map((reg) => (
-                        <li
-                          key={reg.id}
-                          className="py-2 flex items-baseline justify-between gap-3 text-[16px]"
-                        >
-                          <div className="min-w-0">
-                            <span className="text-[#2C2926] block truncate">
-                              {reg.nome_completo}
-                            </span>
-                            <span className="text-[13.5px] italic text-[#756E66]">
-                              {reg.faixa_etaria === 'crianca'
-                                ? 'Criança até 10 anos'
-                                : 'Adulto'}
-                            </span>
-                          </div>
-                          <span className="font-cormorant text-[16px] font-medium tracking-[0.16em] text-[#756E66] tabular-nums shrink-0">
-                            {reg.codigo_acesso}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                {/* Lembrete rápido da data e do local */}
+                <div className="pt-1 space-y-1 text-[15.5px] text-[#756E66]">
+                  <p className="text-[#2C2926] font-medium">
+                    {dateParts.fullDate}, às {dateParts.time}
+                  </p>
+                  <p>{localBase}</p>
+                  <p className="text-[14.5px] italic">{localEndereco}</p>
+                </div>
 
                 <div className="pt-2">
                   <button

@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { confirmarPresencaRsvp } from '../../lib/storage';
-import { validateGuestName } from '../../utils/validators';
+import { validateGuestName, extractFirstName } from '../../utils/validators';
 import { prefersReducedMotion } from '../../utils/confetti';
+import {
+  AnimatedCheckmark,
+  RsvpCelebrationParticles,
+} from './RsvpConfirmationFx';
 
 const MAX_ACOMPANHANTES = 5;
 
@@ -227,7 +231,7 @@ export default function MasculinoLoungeInvite({ evento }) {
   const [acompanhantes, setAcompanhantes] = useState([]);
   const [errors, setErrors] = useState({});
   const [confirmacao, setConfirmacao] = useState(null);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [showRsvpFx, setShowRsvpFx] = useState(false);
 
   const honoreeName = useMemo(() => extractHonoreeFirstName(evento), [evento]);
   const dateParts = useMemo(
@@ -372,21 +376,12 @@ export default function MasculinoLoungeInvite({ evento }) {
 
       setErrors({});
       setConfirmacao(resultado);
-      setCopiedCode(false);
+      setShowRsvpFx(true);
+      window.setTimeout(() => setShowRsvpFx(false), 2800);
     } catch (err) {
       setErrors({
         form: err?.message || 'Não foi possível registrar sua confirmação.',
       });
-    }
-  };
-
-  const handleCopyCode = async (code) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(true);
-      window.setTimeout(() => setCopiedCode(false), 2400);
-    } catch {
-      // Ignorar se clipboard não estiver disponível
     }
   };
 
@@ -398,7 +393,7 @@ export default function MasculinoLoungeInvite({ evento }) {
     setAcompanhantes([]);
     setErrors({});
     setConfirmacao(null);
-    setCopiedCode(false);
+    setShowRsvpFx(false);
   };
 
   const scrollToRsvp = () => {
@@ -711,72 +706,67 @@ export default function MasculinoLoungeInvite({ evento }) {
             </div>
 
             {confirmacao ? (
-              /* Cartão de Acesso Digital Dark / Ouro */
+              /* Cartão elegante de Presença Confirmada (Dark / Ouro) */
               <div
                 role="status"
                 aria-live="polite"
-                className="bg-[#1C2B1F] border border-[#C5A059]/60 p-2.5"
+                className="rsvp-card-enter relative bg-[#1C2B1F] border border-[#C5A059]/60 p-2.5 overflow-hidden"
               >
-                <div className="border border-[#C5A059]/35 px-5 py-8 sm:px-8 text-center space-y-6">
-                  <div className="space-y-1.5">
-                    <span className="font-cinzel text-[11.5px] tracking-[0.26em] uppercase text-[#C5A059]">
-                      Cartão de Acesso Digital · R · 45
-                    </span>
-                    <p className="text-[20px] text-[#F2EFE9]">
-                      {confirmacao.titular.nome_completo}
+                <RsvpCelebrationParticles
+                  active={showRsvpFx}
+                  variant="ricardo"
+                />
+
+                <div className="relative z-10 border border-[#C5A059]/35 px-5 py-8 sm:px-8 text-center space-y-6">
+                  <div className="flex flex-col items-center space-y-3">
+                    <AnimatedCheckmark
+                      className="w-14 h-14"
+                      colorClass="text-[#C5A059]"
+                    />
+                    <p className="text-[21px] sm:text-[23px] text-[#F2EFE9] leading-snug">
+                      Presença confirmada,{' '}
+                      {extractFirstName(confirmacao.titular.nome_completo)}!
+                    </p>
+                    <p className="text-[16px] italic text-[#A3B18A]">
+                      Esperamos você lá para celebrarmos juntos.
                     </p>
                   </div>
 
-                  <div className="bg-[#141F16] border border-[#C5A059]/45 py-5 px-4 space-y-2">
-                    <p className="text-[13.5px] italic text-[#A3B18A]">
-                      Código individual de entrada
+                  {/* Resumo do convidado e acompanhantes */}
+                  <div className="bg-[#141F16] border border-[#C5A059]/40 px-5 py-4 text-left space-y-2.5">
+                    <p className="font-cinzel text-[11.5px] tracking-[0.22em] uppercase text-[#C5A059] text-center">
+                      Resumo da Confirmação
                     </p>
-                    <p className="font-cinzel text-[34px] sm:text-[38px] font-semibold tracking-[0.26em] text-[#C5A059] tabular-nums pl-[0.26em] leading-none">
-                      {confirmacao.codigo_acesso}
-                    </p>
-                    <p className="pt-1 text-[15px] text-[#A3B18A]">
-                      Apresente este código na recepção do evento
-                    </p>
+                    <ul className="divide-y divide-[#C5A059]/20">
+                      {confirmacao.registros.map((reg, idx) => (
+                        <li
+                          key={reg.id}
+                          className="py-2 flex items-baseline justify-between gap-3 text-[16px]"
+                        >
+                          <span className="text-[#F2EFE9] truncate">
+                            {reg.nome_completo}
+                            {idx === 0 && confirmacao.registros.length > 1
+                              ? ' (Titular)'
+                              : ''}
+                          </span>
+                          <span className="text-[13.5px] italic text-[#A3B18A] shrink-0">
+                            {reg.faixa_etaria === 'crianca'
+                              ? 'Criança até 10 anos'
+                              : 'Adulto'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopyCode(confirmacao.codigo_acesso)}
-                    className="inline-flex items-center justify-center px-7 py-2.5 bg-[#3A5A40] hover:bg-[#466B4D] border border-[#C5A059]/55 text-[#F2EFE9] text-[14px] tracking-[0.16em] uppercase transition-colors duration-200 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
-                  >
-                    {copiedCode ? 'Código Copiado' : 'Copiar Código'}
-                  </button>
-
-                  {confirmacao.registros.length > 1 && (
-                    <div className="pt-4 border-t border-[#C5A059]/30 text-left space-y-2.5">
-                      <p className="text-[14px] italic text-[#A3B18A] text-center">
-                        Convidados confirmados neste convite (
-                        {confirmacao.registros.length})
-                      </p>
-                      <ul className="divide-y divide-[#C5A059]/20">
-                        {confirmacao.registros.map((reg) => (
-                          <li
-                            key={reg.id}
-                            className="py-2 flex items-baseline justify-between gap-3 text-[16px]"
-                          >
-                            <div className="min-w-0">
-                              <span className="text-[#F2EFE9] block truncate">
-                                {reg.nome_completo}
-                              </span>
-                              <span className="text-[13.5px] italic text-[#A3B18A]">
-                                {reg.faixa_etaria === 'crianca'
-                                  ? 'Criança até 10 anos'
-                                  : 'Adulto'}
-                              </span>
-                            </div>
-                            <span className="font-cinzel text-[14px] tracking-[0.16em] text-[#C5A059] tabular-nums shrink-0">
-                              {reg.codigo_acesso}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  {/* Lembrete rápido da data e do local */}
+                  <div className="pt-1 space-y-1 text-[15.5px] text-[#A3B18A]">
+                    <p className="text-[#F2EFE9] font-medium">
+                      {dateParts.fullDate}, às {dateParts.time}
+                    </p>
+                    <p>{localNome}</p>
+                    <p className="text-[14.5px] italic">{localEndereco}</p>
+                  </div>
 
                   <div className="pt-2">
                     <button
