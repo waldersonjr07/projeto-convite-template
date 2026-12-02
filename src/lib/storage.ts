@@ -68,8 +68,8 @@ export interface ResultadoConfirmacaoRsvp {
   codigo_acesso: string;
 }
 
-const STORAGE_KEY_EVENTOS = 'obza_db_v3_eventos';
-const STORAGE_KEY_CONVIDADOS = 'obza_db_v3_convidados';
+const STORAGE_KEY_EVENTOS = 'obza_db_v4_eventos';
+const STORAGE_KEY_CONVIDADOS = 'obza_db_v4_convidados';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function generateId(prefix: string): string {
@@ -221,10 +221,10 @@ function buildSeedConvidados(): Convidado[] {
     {
       id: 'conv_sofia_6',
       evento_id: 'evt_sofia_15_anos',
-      nome_completo: 'Carlos Lima',
+      nome_completo: 'Rodrigo Mendes',
       telefone: '(65) 99610-3320',
       faixa_etaria: 'adulto',
-      confirmado_por: 'Carlos Lima',
+      confirmado_por: 'Rodrigo Mendes',
       qtd_acompanhantes: 0,
       status_rsvp: 'confirmado',
       codigo_acesso: 'SF9Q3X',
@@ -323,7 +323,7 @@ function buildSeedConvidados(): Convidado[] {
     {
       id: 'conv_ricardo_5',
       evento_id: 'evt_ricardo_45_anos',
-      nome_completo: 'Roberto Almeida',
+      nome_completo: 'Paulo Henrique Almeida',
       telefone: '(65) 99740-5500',
       faixa_etaria: 'adulto',
       confirmado_por: 'Sônia Almeida',
@@ -425,7 +425,7 @@ function buildSeedConvidados(): Convidado[] {
     {
       id: 'conv_clara_5',
       evento_id: 'evt_clara_e_henrique',
-      nome_completo: 'Gabriela Santana Costa',
+      nome_completo: 'Fernanda Santana Costa',
       telefone: '(65) 99812-9910',
       faixa_etaria: 'adulto',
       confirmado_por: 'Thiago Costa',

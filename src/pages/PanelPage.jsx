@@ -445,9 +445,9 @@ export default function PanelPage() {
 
         let duplicateBadgeLabel = null;
         if (dupInfo.level === 'exact') {
-          duplicateBadgeLabel = 'Nome Duplicado';
+          duplicateBadgeLabel = 'Nome repetido';
         } else if (dupInfo.level === 'probable') {
-          duplicateBadgeLabel = 'Possível Duplicado';
+          duplicateBadgeLabel = 'Nome similar';
         }
 
         return {
@@ -590,7 +590,7 @@ export default function PanelPage() {
     { id: 'waiting', label: 'Aguardando', count: stats.waiting },
     { id: 'adults', label: 'Adultos', count: stats.adults },
     { id: 'children', label: 'Crianças', count: stats.children },
-    { id: 'duplicates', label: 'Duplicados', count: stats.duplicateRecordsCount },
+    { id: 'duplicates', label: 'Repetidos', count: stats.duplicateRecordsCount },
   ];
 
   const dataEventoFormatada = formatarDataHoraEvento(eventoAtual.data_evento);
@@ -751,26 +751,33 @@ export default function PanelPage() {
             </div>
           </section>
 
-          {/* 2. Banner de Alerta Automático de Duplicidades (preservado intacto) */}
+          {/* 2. Aviso sutil de nomes repetidos para revisão (Âmbar suave) */}
           {stats.duplicateRecordsCount > 0 && (
             <section
-              aria-label="Alerta de duplicidades na lista"
-              role="alert"
-              className="bg-[#111214] border border-red-500/30 hover:border-red-500/45 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-100"
+              aria-label="Revisão de nomes repetidos na lista"
+              role="status"
+              className="bg-[#111214] border border-amber-500/25 hover:border-amber-500/35 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-100"
             >
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <AlertIcon className="w-4 h-4 text-red-400 shrink-0" />
+                  <span
+                    className="w-2 h-2 rounded-full bg-amber-400/80 shrink-0"
+                    aria-hidden="true"
+                  />
                   <h2 className="text-[13.5px] font-medium text-[#F7F8F8]">
-                    {stats.duplicateRecordsCount} registros com nome duplicado ou similar detectados
+                    Encontramos {stats.uniqueDuplicateNames.length}{' '}
+                    {stats.uniqueDuplicateNames.length === 1
+                      ? 'nome repetido'
+                      : 'nomes repetidos'}{' '}
+                    para revisão
                   </h2>
                 </div>
-                <p className="text-[13px] text-[#8A8F98] font-normal leading-relaxed pl-6">
-                  Nomes em revisão:{' '}
-                  <span className="font-medium text-red-400">
+                <p className="text-[13px] text-[#8A8F98] font-normal leading-relaxed pl-4">
+                  Em revisão:{' '}
+                  <span className="font-medium text-amber-400">
                     {stats.uniqueDuplicateNames.join(', ')}
                   </span>
-                  . Compare quem confirmou cada registro, remova a sobra ou marque como não duplicado.
+                  . Compare quem confirmou cada registro, remova a sobra ou marque como não repetido.
                 </p>
               </div>
 
@@ -781,11 +788,11 @@ export default function PanelPage() {
                     prev === 'duplicates' ? 'all' : 'duplicates'
                   )
                 }
-                className="shrink-0 h-8 px-3 bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500/25 font-medium text-[13px] rounded-lg transition-colors duration-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-red-400"
+                className="shrink-0 h-8 px-3 bg-amber-500/10 border border-amber-500/25 text-amber-400 hover:bg-amber-500/20 font-medium text-[13px] rounded-lg transition-colors duration-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-amber-400"
               >
                 {activeFilter === 'duplicates'
                   ? 'Mostrar Todos os Convidados'
-                  : `Filtrar Duplicados (${stats.duplicateRecordsCount})`}
+                  : `Revisar Repetidos (${stats.duplicateRecordsCount})`}
               </button>
             </section>
           )}
@@ -835,8 +842,8 @@ export default function PanelPage() {
                     className={`h-8 px-3 text-[13px] font-medium tabular-nums rounded-lg transition-colors duration-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 ${
                       isDuplicateBtn && btn.count > 0
                         ? isActive
-                          ? 'bg-red-500/25 border border-red-500/50 text-red-300 focus-visible:outline-red-400'
-                          : 'bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500/20 focus-visible:outline-red-400'
+                          ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300 focus-visible:outline-amber-400'
+                          : 'bg-amber-500/10 border border-amber-500/25 text-amber-400 hover:bg-amber-500/15 focus-visible:outline-amber-400'
                         : isActive
                         ? 'bg-[#22242A] border border-[#343841] text-[#F7F8F8] focus-visible:outline-[#434854]'
                         : 'bg-[#111214] border border-[#1F2125] hover:border-[#2E3138] hover:bg-[#16181C] text-[#8A8F98] hover:text-[#F7F8F8] focus-visible:outline-[#434854]'
@@ -926,7 +933,7 @@ export default function PanelPage() {
                           isFirst ? 'rounded-t-xl' : ''
                         } ${isLast ? 'rounded-b-xl' : ''} ${
                           guest.isDuplicate
-                            ? 'bg-red-500/[0.03] hover:bg-red-500/[0.06]'
+                            ? 'bg-amber-500/[0.02] hover:bg-amber-500/[0.05]'
                             : guest.checkedIn
                             ? 'bg-emerald-500/[0.02] hover:bg-[#16181C]'
                             : 'bg-[#111214] hover:bg-[#16181C]'
@@ -974,10 +981,9 @@ export default function PanelPage() {
                                 </span>
                               )}
 
-                              {/* Badge de Duplicidade */}
+                              {/* Badge sutil de Nome Repetido */}
                               {guest.isDuplicate && guest.duplicateBadgeLabel && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[12px] font-medium bg-red-500/15 text-red-400 border border-red-500/30 rounded">
-                                  <AlertIcon className="w-3.5 h-3.5" />
+                                <span className="inline-flex items-center px-2 py-0.5 text-[12px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/25 rounded">
                                   {guest.duplicateBadgeLabel}
                                 </span>
                               )}
@@ -1021,10 +1027,10 @@ export default function PanelPage() {
                               <button
                                 type="button"
                                 onClick={() => handleDismissDuplicate(guest)}
-                                className="inline-flex items-center justify-center h-8 px-2.5 text-[13px] font-normal bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors duration-100 shrink-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-red-400"
-                                aria-label={`Dispensar alerta de duplicidade para ${guest.nome_completo}`}
+                                className="inline-flex items-center justify-center h-8 px-2.5 text-[13px] font-normal bg-amber-500/10 border border-amber-500/25 text-amber-400 hover:bg-amber-500/20 rounded-lg transition-colors duration-100 shrink-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-amber-400"
+                                aria-label={`Dispensar aviso de nome repetido para ${guest.nome_completo}`}
                               >
-                                Não é duplicado
+                                Não é repetido
                               </button>
                             )}
 
@@ -1253,7 +1259,7 @@ export default function PanelPage() {
           onConfirm={handleAddWalkInGuest}
         />
 
-        {/* Modal de Trava de Segurança contra Impressão com Duplicidades */}
+        {/* Modal de revisão suave antes de imprimir com nomes repetidos */}
         {showDuplicateWarningModal && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 print:hidden"
@@ -1261,20 +1267,23 @@ export default function PanelPage() {
             aria-modal="true"
             aria-labelledby="duplicate-modal-title"
           >
-            <div className="bg-[#111214] border border-[#1F2125] rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 text-left">
+            <div className="bg-[#111214] border border-amber-500/25 rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 text-left">
               <div className="flex items-center gap-2.5">
-                <AlertIcon className="w-4 h-4 text-red-400 shrink-0" />
+                <span
+                  className="w-2.5 h-2.5 rounded-full bg-amber-400/80 shrink-0"
+                  aria-hidden="true"
+                />
                 <h3
                   id="duplicate-modal-title"
                   className="text-lg font-medium text-[#F7F8F8] tracking-[-0.02em]"
                 >
-                  Nomes duplicados na lista
+                  Nomes repetidos para revisão
                 </h3>
               </div>
 
               <p className="text-[13.5px] text-[#8A8F98] font-normal leading-relaxed">
                 Ainda existem{' '}
-                <span className="font-medium text-red-400">
+                <span className="font-medium text-amber-400">
                   {stats.duplicateRecordsCount} registros
                 </span>{' '}
                 com nome repetido ({stats.uniqueDuplicateNames.join(', ')}). Deseja revisar antes de imprimir a folha da portaria?
@@ -1287,7 +1296,7 @@ export default function PanelPage() {
                   onClick={handleReviewDuplicatesFromModal}
                   className="flex-1 h-9 px-4 bg-[#22242A] hover:bg-[#2A2D35] border border-[#343841] hover:border-[#434854] text-[#F7F8F8] font-medium text-[13.5px] rounded-lg transition-colors duration-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#434854]"
                 >
-                  Revisar duplicados
+                  Revisar nomes repetidos
                 </button>
                 <button
                   type="button"
