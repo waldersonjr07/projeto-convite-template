@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #1D2418;
-  --surface: #283121;
-  --surface-elevated: #34402B;
-  --text-primary: #F2ECE1;
-  --text-muted: #C2BBA8;
+  --bg-main: #08090A;
+  --surface: #111214;
+  --surface-elevated: #16181C;
+  --text-primary: #F7F8F8;
+  --text-muted: #8A8F98;
   --accent: #C9A97E;
-  --accent-ink: #1D2418;
+  --accent-ink: #08090A;
   --sage: #7A8B6E;
 }
 
@@ -26,6 +26,22 @@ body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-script {
+  font-family: 'Great Vibes', cursive;
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+.font-cormorant {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.font-editorial {
+  font-family: 'Crimson Pro', Georgia, serif;
 }
 
 @keyframes editorialRise {
@@ -55,12 +71,103 @@ body {
   animation-delay: 0.24s;
 }
 
+@keyframes coquetteFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.coquette-bow-float {
+  animation: coquetteFloat 5.5s ease-in-out infinite;
+}
+
+.coquette-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.coquette-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.envelope-perspective {
+  perspective: 1100px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+
+.envelope-flap.is-open {
+  transform: rotateX(178deg);
+}
+
+@keyframes weddingRingsPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0px rgba(184, 159, 125, 0));
+  }
+  50% {
+    transform: scale(1.045);
+    filter: drop-shadow(0 0 12px rgba(184, 159, 125, 0.38));
+  }
+}
+
+.wedding-rings-pulse {
+  animation: weddingRingsPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes weddingPetalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(var(--sway-x, 24px), 48vh, 0) rotate(140deg);
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway-x, 24px) * -0.6), 108vh, 0) rotate(290deg);
+    opacity: 0;
+  }
+}
+
+.wedding-particle {
+  position: fixed;
+  top: -12px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: weddingPetalFall;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .reveal-section {
+  .reveal-section,
+  .coquette-bow-float,
+  .coquette-reveal,
+  .wedding-rings-pulse,
+  .wedding-particle {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
